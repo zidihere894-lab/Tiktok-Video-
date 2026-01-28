@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZIDDI LOADER | TikTok Only HD</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --bg: #d1d9e6; --text: #31344b; --shadow-l: #ffffff; --shadow-d: #b8b9be; --green: #2ecc71; --blue: #3498db; }
+        .dark-mode { --bg: #1a1b26; --text: #cfcfff; --shadow-l: #24283b; --shadow-d: #10101a; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; transition: 0.3s; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+
+        /* Join Pop-up */
+        .pop-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 10000; }
+        .pop-card { background: var(--bg); padding: 35px; border-radius: 40px; width: 90%; max-width: 400px; text-align: center; box-shadow: 10px 10px 30px rgba(0,0,0,0.5); }
+        .pop-btn { display: block; background: var(--green); color: white; padding: 16px; border-radius: 50px; text-decoration: none; font-weight: bold; margin-top: 25px; }
+
+        /* Main Card */
+        .card { background: var(--bg); padding: 30px; border-radius: 40px; box-shadow: 20px 20px 40px var(--shadow-d), -20px -20px 40px var(--shadow-l); width: 100%; max-width: 450px; text-align: center; }
+        .logo { font-family: 'Audiowide'; font-size: 1.8rem; margin-bottom: 5px; color: var(--text); }
+        .sub-text { font-size: 0.8rem; opacity: 0.7; margin-bottom: 25px; }
+        
+        input { width: 100%; padding: 18px; border: none; border-radius: 20px; background: var(--bg); box-shadow: inset 6px 6px 12px var(--shadow-d), inset -6px -6px 12px var(--shadow-l); color: var(--text); outline: none; margin-bottom: 20px; text-align: center; }
+
+        .btn-get { width: 100%; padding: 16px; border: none; border-radius: 50px; background: var(--blue); color: white; font-weight: bold; cursor: pointer; box-shadow: 0 8px 15px rgba(52, 152, 219, 0.3); }
+
+        /* Preview Area */
+        #previewBox { margin-top: 25px; display: none; border-radius: 25px; overflow: hidden; border: 4px solid var(--blue); background: #000; }
+        video { width: 100%; display: block; max-height: 380px; }
+
+        .btn-down { width: 100%; padding: 18px; border: none; border-radius: 50px; background: var(--green); color: white; font-weight: bold; font-size: 1.1rem; cursor: pointer; display: none; margin-top: 20px; box-shadow: 0 10px 20px rgba(46, 204, 113, 0.4); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+        #status { margin-top: 15px; font-weight: 600; font-size: 0.85rem; min-height: 20px; }
+
+        .wa-float { position: fixed; right: 25px; bottom: 25px; background: #25d366; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index: 9999; }
+    </style>
+</head>
+<body>
+
+    <div class="pop-overlay" id="ziddiPop">
+        <div class="pop-card">
+            <i class="fab fa-whatsapp fa-4x" style="color: var(--green); margin-bottom: 15px;"></i>
+            <h2 style="font-family: 'Audiowide';">ZIDDI CHANNEL</h2>
+            <p style="margin-top: 10px;">Join for TikTok Scripts & Auto-Fixes!</p>
+            <a href="https://whatsapp.com/channel/0029Vb6Az6dFHWpzkZII9513" class="pop-btn" target="_blank">JOIN NOW</a>
+            <div style="margin-top: 15px; cursor: pointer; font-size: 0.8rem; color: #777; font-weight: bold;" onclick="document.getElementById('ziddiPop').style.display='none'">ALREADY JOINED</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h1 class="logo">ZIDDI LOADER</h1>
+        <p class="sub-text">High-Speed TikTok Video Saver</p>
+        
+        <input type="url" id="vLink" placeholder="Paste TikTok Video Link">
+        
+        <button class="btn-get" id="getBtn" onclick="fetchTikTok()">
+            <i class="fas fa-search"></i> GET PREVIEW
+        </button>
+
+        <div id="status"></div>
+
+        <div id="previewBox">
+            <video id="vPlayer" controls playsinline></video>
+        </div>
+
+        <button class="btn-down" id="downBtn" onclick="saveVideo()">
+            <i class="fas fa-download"></i> DOWNLOAD NOW
+        </button>
+    </div>
+
+    <a href="https://wa.me/923402439417" class="wa-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCFy28nNtxhkjfpOd0aCfYkjHUwErh1WVQ",
+            authDomain: "movie-1e6fc.firebaseapp.com",
+            projectId: "movie-1e6fc",
+            storageBucket: "movie-1e6fc.firebasestorage.app",
+            messagingSenderId: "371616954594",
+            appId: "1:371616954594:web:977d88ec7570df351246bb"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let videoUrl = "";
+
+        async function fetchTikTok() {
+            const input = document.getElementById('vLink').value.trim();
+            const status = document.getElementById('status');
+            const getBtn = document.getElementById('getBtn');
+            const player = document.getElementById('vPlayer');
+            const box = document.getElementById('previewBox');
+            const downBtn = document.getElementById('downBtn');
+
+            if(!input || !input.includes("tiktok.com")) return alert("Bhai sirf TikTok ka link dalo!");
+
+            status.style.color = "var(--text)";
+            status.innerHTML = "🌀 Connecting to TikTok Server...";
+            getBtn.innerText = "WAIT...";
+            box.style.display = "none";
+            downBtn.style.display = "none";
+
+            // Specialized TikTok APIs
+            const apis = [
+                `https://api.tiklydown.eu.org/api/download?url=${encodeURIComponent(input)}`,
+                `https://www.tikwm.com/api/?url=${encodeURIComponent(input)}`
+            ];
+
+            let success = false;
+            for (let api of apis) {
+                try {
+                    const res = await fetch(api);
+                    const data = await res.json();
+                    let finalSrc = "";
+
+                    if (data.video && data.video.noWatermark) finalSrc = data.video.noWatermark;
+                    else if (data.data && data.data.play) finalSrc = data.data.play;
+
+                    if (finalSrc) {
+                        videoUrl = finalSrc;
+                        player.src = finalSrc;
+                        box.style.display = "block";
+                        downBtn.style.display = "block";
+                        status.style.color = "var(--green)";
+                        status.innerHTML = "✅ Video Ready! Preview below.";
+                        
+                        db.collection('tiktok_logs').add({ link: input, time: new Date() });
+                        success = true;
+                        break;
+                    }
+                } catch (e) { continue; }
+            }
+
+            if (!success) {
+                status.style.color = "#ff4757";
+                status.innerHTML = "❌ Error: TikTok API is busy. Try again.";
+            }
+            getBtn.innerText = "GET PREVIEW";
+        }
+
+        function saveVideo() {
+            if (!videoUrl) return;
+            const a = document.createElement('a');
+            a.href = videoUrl;
+            a.download = "Ziddi_TikTok_" + Date.now() + ".mp4";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
